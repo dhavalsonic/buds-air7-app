@@ -19,19 +19,50 @@ import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 
-/** Shared palette – graphite + electric blue, matching the hero render. */
+/**
+ * Material You palette, read from the system's wallpaper-based colours (Android 12+),
+ * so the app follows your wallpaper, theme and light/dark mode. Roles follow Material 3:
+ * BG = surface, CARD = surface container, ACCENT = primary, ON_ACCENT = on-primary,
+ * ACCENT_CONT = primary container (selected tiles), etc.
+ */
 object Pal {
-    const val BG = 0xFF0B0C0F.toInt()
-    const val CARD = 0xFF15171C.toInt()
-    const val CARD_HI = 0xFF1D2027.toInt()
-    const val STROKE = 0xFF262A33.toInt()
-    const val TEXT = 0xFFF2F4F8.toInt()
-    const val SUB = 0xFF8B92A1.toInt()
-    const val ACCENT = 0xFF2F80ED.toInt()
-    const val ACCENT_2 = 0xFF5AA9FF.toInt()
+    var dark = true; private set
+    var BG = 0; private set
+    var CARD = 0; private set
+    var CARD_HI = 0; private set
+    var STROKE = 0; private set
+    var TEXT = 0; private set
+    var SUB = 0; private set
+    var ACCENT = 0; private set
+    var ACCENT_2 = 0; private set
+    var ON_ACCENT = 0; private set
+    var ACCENT_CONT = 0; private set
+    var ON_ACCENT_CONT = 0; private set
+    var TERTIARY = 0; private set
+    var GLOW = 0; private set
     const val GOOD = 0xFF3DDC84.toInt()
     const val WARN = 0xFFFFB020.toInt()
     const val LOW = 0xFFFF5A5F.toInt()
+
+    fun init(ctx: Context) {
+        dark = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        fun c(id: Int) = ctx.getColor(id)
+        val r = android.R.color::class.java
+        fun s(name: String) = c(r.getField(name).getInt(null))
+        if (dark) {
+            BG = s("system_neutral1_900"); CARD = s("system_neutral2_800"); CARD_HI = s("system_neutral2_700")
+            STROKE = s("system_neutral2_700"); TEXT = s("system_neutral1_50"); SUB = s("system_neutral2_200")
+            ACCENT = s("system_accent1_200"); ACCENT_2 = s("system_accent1_100"); ON_ACCENT = s("system_accent1_800")
+            ACCENT_CONT = s("system_accent1_700"); ON_ACCENT_CONT = s("system_accent1_100"); TERTIARY = s("system_accent3_200")
+        } else {
+            BG = s("system_neutral1_10"); CARD = s("system_neutral2_50"); CARD_HI = s("system_neutral2_100")
+            STROKE = s("system_neutral2_100"); TEXT = s("system_neutral1_900"); SUB = s("system_neutral2_600")
+            ACCENT = s("system_accent1_600"); ACCENT_2 = s("system_accent1_500"); ON_ACCENT = s("system_neutral1_10")
+            ACCENT_CONT = s("system_accent1_100"); ON_ACCENT_CONT = s("system_accent1_900"); TERTIARY = s("system_accent3_600")
+        }
+        GLOW = (ACCENT and 0x00FFFFFF) or (if (dark) 0x55000000 else 0x40000000)
+    }
 
     val sans: Typeface = Typeface.create("sans-serif", Typeface.NORMAL)
     val medium: Typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
@@ -48,15 +79,15 @@ fun rounded(color: Int, radius: Float, stroke: Int? = null, strokeW: Int = 0) = 
 
 fun Switch.styled(): Switch {
     val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-    thumbTintList = ColorStateList(states, intArrayOf(Color.WHITE, 0xFFB7BDC8.toInt()))
-    trackTintList = ColorStateList(states, intArrayOf(Pal.ACCENT, 0xFF3A3F4A.toInt()))
+    thumbTintList = ColorStateList(states, intArrayOf(Pal.ON_ACCENT, Pal.SUB))
+    trackTintList = ColorStateList(states, intArrayOf(Pal.ACCENT, Pal.CARD_HI))
     return this
 }
 
 fun SeekBar.styled(): SeekBar {
     progressTintList = ColorStateList.valueOf(Pal.ACCENT)
-    progressBackgroundTintList = ColorStateList.valueOf(0xFF3A3F4A.toInt())
-    thumbTintList = ColorStateList.valueOf(Color.WHITE)
+    progressBackgroundTintList = ColorStateList.valueOf(Pal.CARD_HI)
+    thumbTintList = ColorStateList.valueOf(Pal.ACCENT)
     return this
 }
 
@@ -66,11 +97,11 @@ fun TextView.style(size: Float, color: Int = Pal.TEXT, face: Typeface = Pal.sans
 }
 
 /** Circular battery gauge with the level in the middle. */
-class BatteryRing(ctx: Context, private val label: String) : View(ctx) {
+class BatteryRing(ctx: Context, private val label: String, private val emptyText: String = "Not in use") : View(ctx) {
     var level: Int? = null; set(v) { field = v; animateTo(v ?: 0) }
     var charging = false; set(v) { field = v; invalidate() }
     private var shown = 0f
-    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = 0xFF262A33.toInt(); strokeCap = Paint.Cap.ROUND }
+    private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Pal.CARD_HI; strokeCap = Paint.Cap.ROUND }
     private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
     private val big = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Pal.TEXT; textAlign = Paint.Align.CENTER; typeface = Pal.bold }
     private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Pal.SUB; textAlign = Paint.Align.CENTER; typeface = Pal.medium }
@@ -97,7 +128,7 @@ class BatteryRing(ctx: Context, private val label: String) : View(ctx) {
         c.drawArc(box, 135f, 270f, false, track)
         val lv = level
         val col = when {
-            lv == null -> Pal.STROKE
+            lv == null -> Pal.CARD_HI
             charging -> Pal.GOOD
             lv <= 15 -> Pal.LOW
             lv <= 30 -> Pal.WARN
@@ -108,8 +139,8 @@ class BatteryRing(ctx: Context, private val label: String) : View(ctx) {
         big.textSize = context.dp(20f)
         big.color = if (lv == null) Pal.SUB else Pal.TEXT
         val cy = box.centerY() + big.textSize / 3
-        if (lv == null) big.textSize = context.dp(13f)
-        c.drawText(if (lv == null) "Not in use" else "${shown.toInt()}", box.centerX(), cy - (if (lv == null) context.dp(2f) else 0f), big)
+        if (lv == null && emptyText.length > 2) big.textSize = context.dp(13f)
+        c.drawText(if (lv == null) emptyText else "${shown.toInt()}", box.centerX(), cy - (if (lv == null) context.dp(2f) else 0f), big)
         small.textSize = context.dp(10f)
         c.drawText(if (lv == null) "" else if (charging) "⚡ %" else "%", box.centerX(), cy + context.dp(14f), small)
         small.textSize = context.dp(12f)
@@ -168,7 +199,7 @@ class NoiseSelector(ctx: Context, private val onPick: (Protocol.Anc) -> Unit) : 
         modes.forEachIndexed { i, m ->
             val cx = seg * i + seg / 2
             val near = 1f - minOf(1f, kotlin.math.abs(pos - i))
-            val col = blend(Pal.SUB, Color.WHITE, if (pos < 0) 0f else near)
+            val col = blend(Pal.SUB, Pal.ON_ACCENT, if (pos < 0) 0f else near)
             drawIcon(c, m, cx, height * 0.40f, col)
             txt.color = col
             txt.textSize = context.dp(12f)
@@ -234,10 +265,7 @@ class Tile(ctx: Context, icon: Int, title: String, private val toggle: Boolean =
         orientation = VERTICAL
         setPadding(ctx.dpi(16), ctx.dpi(14), ctx.dpi(14), ctx.dpi(14))
         background = rounded(Pal.CARD, ctx.dp(28f))
-        try {
-            val bmp = android.graphics.BitmapFactory.decodeResource(resources, icon)
-            img.setImageBitmap(bmp)
-        } catch (_: Exception) {}
+        img.setImageDrawable(ctx.duoIcon(icon, Pal.TEXT, Pal.ACCENT))
         addView(img, LayoutParams(ctx.dpi(34), ctx.dpi(34)))
         addView(android.view.View(ctx), LayoutParams(1, 0, 1f))
         name.text = title
@@ -246,7 +274,7 @@ class Tile(ctx: Context, icon: Int, title: String, private val toggle: Boolean =
         addView(sub)
         isClickable = true
         foreground = android.graphics.drawable.RippleDrawable(
-            android.content.res.ColorStateList.valueOf(0x33FFFFFF), null, rounded(Color.WHITE, ctx.dp(28f)))
+            android.content.res.ColorStateList.valueOf((Pal.TEXT and 0x00FFFFFF) or 0x22000000), null, rounded(Color.WHITE, ctx.dp(28f)))
         setOnClickListener { onClick() }
         contentDescription = title
     }
@@ -255,10 +283,14 @@ class Tile(ctx: Context, icon: Int, title: String, private val toggle: Boolean =
     fun setOn(on: Boolean?, enabled: Boolean) {
         isEnabled = on != null && enabled
         alpha = if (isEnabled) 1f else 0.5f
-        background = if (on == true) rounded(0xFF1B3A66.toInt(), context.dp(28f), Pal.ACCENT, context.dpi(1))
-                     else rounded(Pal.CARD, context.dp(28f))
+        background = rounded(if (on == true) Pal.ACCENT_CONT else Pal.CARD, context.dp(28f))
         sub.text = when (on) { true -> "On"; false -> "Off"; null -> "–" }
-        sub.setTextColor(if (on == true) Pal.ACCENT_2 else Pal.SUB)
+        sub.setTextColor(if (on == true) Pal.ON_ACCENT_CONT else Pal.SUB)
+        name.setTextColor(if (on == true) Pal.ON_ACCENT_CONT else Pal.TEXT)
+        (img.drawable as? android.graphics.drawable.LayerDrawable)?.let {
+            it.getDrawable(0).setTint(if (on == true) Pal.ON_ACCENT_CONT else Pal.TEXT)
+            it.getDrawable(1).setTint(Pal.ACCENT)
+        }
     }
 }
 
@@ -293,8 +325,21 @@ class Segmented(ctx: Context, private val labels: List<String>, private val onPi
         }
         txt.textSize = context.dp(13f)
         labels.forEachIndexed { i, l ->
-            txt.color = if (i == selected) Color.WHITE else Pal.SUB
+            txt.color = if (i == selected) Pal.ON_ACCENT else Pal.SUB
             c.drawText(l, seg * i + seg / 2, height / 2f + txt.textSize / 3, txt)
         }
     }
+}
+
+
+/**
+ * Icons are stored as two white alpha masks: <name> (main glyph) and <name>_a (accent part).
+ * Stack them and tint each from the Material You palette.
+ */
+fun Context.duoIcon(base: Int, glyph: Int, accent: Int): android.graphics.drawable.LayerDrawable {
+    val name = resources.getResourceEntryName(base)
+    val accId = resources.getIdentifier(name + "_a", "drawable", packageName)
+    val a = getDrawable(base)!!.mutate().apply { setTint(glyph) }
+    val b = (if (accId != 0) getDrawable(accId)!! else getDrawable(base)!!).mutate().apply { setTint(accent) }
+    return android.graphics.drawable.LayerDrawable(arrayOf(a, b))
 }

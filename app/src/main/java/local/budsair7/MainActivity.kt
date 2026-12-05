@@ -80,7 +80,11 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Buds.init(this)
+        Pal.init(this)
         window.decorView.setBackgroundColor(Pal.BG)
+        if (!Pal.dark) window.insetsController?.setSystemBarsAppearance(
+            android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+            android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS)
         container = FrameLayout(this).apply {
             setBackgroundColor(Pal.BG)
             setOnApplyWindowInsetsListener { v, insets ->
@@ -265,7 +269,7 @@ class MainActivity : Activity() {
             background = ShapeDrawable(OvalShape())
             addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ ->
                 (v.background as ShapeDrawable).paint.shader = RadialGradient((r - l) / 2f, (b - t) / 2f, (r - l) / 2f,
-                    intArrayOf(0x552F80ED, 0x00000000), null, Shader.TileMode.CLAMP)
+                    intArrayOf(Pal.GLOW, 0x00000000), null, Shader.TileMode.CLAMP)
             }
         }, FrameLayout.LayoutParams(dpi(300), dpi(210), Gravity.CENTER))
         hero.addView(ImageView(this).apply {
@@ -273,7 +277,7 @@ class MainActivity : Activity() {
             scaleType = ImageView.ScaleType.FIT_CENTER
         }, FrameLayout.LayoutParams(-1, -1))
 
-        ringL = BatteryRing(this, "Left"); ringR = BatteryRing(this, "Right"); ringC = BatteryRing(this, "Case")
+        ringL = BatteryRing(this, "Left"); ringR = BatteryRing(this, "Right"); ringC = BatteryRing(this, "Case", emptyText = "–")
         val rings = LinearLayout(this).apply {
             gravity = Gravity.CENTER
             setPadding(0, 0, 0, dpi(4))
@@ -285,7 +289,7 @@ class MainActivity : Activity() {
         for (m in listOf(Protocol.Anc.ANC, Protocol.Anc.TRANSPARENCY, Protocol.Anc.OFF)) {
             val circle = FrameLayout(this).apply {
                 addView(ImageView(this@MainActivity).apply {
-                    loadArt(m.icon, 1)?.let { setImageBitmap(it) }
+                    setImageDrawable(duoIcon(m.icon, Pal.TEXT, Pal.ACCENT))
                     scaleType = ImageView.ScaleType.FIT_CENTER
                     setPadding(dpi(12), dpi(12), dpi(12), dpi(12))
                 }, FrameLayout.LayoutParams(-1, -1))
@@ -348,9 +352,13 @@ class MainActivity : Activity() {
     private fun selectMode(m: Protocol.Anc?) {
         modeButtons.forEach { (mode, pair) ->
             val on = mode == m
+            // Selection = tinted fill + ring drawn inside the circle's bounds (no scaling, so nothing clips).
             pair.first.background = if (on)
-                rounded(0x332F80ED, dp(39f), Pal.ACCENT_2, dpi(2)) else rounded(Pal.CARD_HI, dp(39f))
-            pair.first.animate().scaleX(if (on) 1.06f else 1f).scaleY(if (on) 1.06f else 1f).setDuration(160).start()
+                rounded(Pal.ACCENT_CONT, dp(39f), Pal.ACCENT, dpi(3)) else rounded(Pal.CARD_HI, dp(39f))
+            ((pair.first.getChildAt(0) as ImageView).drawable as? android.graphics.drawable.LayerDrawable)?.let {
+                it.getDrawable(0).setTint(if (on) Pal.ON_ACCENT_CONT else Pal.TEXT)
+                it.getDrawable(1).setTint(Pal.ACCENT)
+            }
             pair.second.setTextColor(if (on) Pal.TEXT else Pal.SUB)
         }
     }
@@ -450,7 +458,7 @@ class MainActivity : Activity() {
         val options = Protocol.actionsFor(g)
         val labels = options.map { it.second }.toTypedArray()
         val sel = options.indexOfFirst { it.first == current }
-        AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog.Builder(this)
             .setTitle("$sideName · ${g.label}")
             .setSingleChoiceItems(labels, sel) { d, which ->
                 val code = options[which].first

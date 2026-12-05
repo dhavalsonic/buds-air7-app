@@ -9,37 +9,43 @@
         android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
         android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="6dp">
         <TextView android:id="@+id/w_status" android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:textColor="#FFF2F4F8" android:textSize="15sp" android:fontFamily="sans-serif-medium"
+            android:textColor="@color/wg_text" android:textSize="15sp" android:fontFamily="sans-serif-medium"
             android:maxLines="1" android:ellipsize="end" android:text="Buds Air7"/>
         <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="L "
-                android:textColor="#FF8B92A1" android:textSize="12sp"/>
+                android:textColor="@color/wg_sub" android:textSize="12sp"/>
             <TextView android:id="@+id/w_left" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textColor="#FFF2F4F8" android:textSize="12sp" android:text="–"/>
+                android:textColor="@color/wg_text" android:textSize="12sp" android:text="–"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="   R "
-                android:textColor="#FF8B92A1" android:textSize="12sp"/>
+                android:textColor="@color/wg_sub" android:textSize="12sp"/>
             <TextView android:id="@+id/w_right" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textColor="#FFF2F4F8" android:textSize="12sp" android:text="–"/>
+                android:textColor="@color/wg_text" android:textSize="12sp" android:text="–"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="   Case "
-                android:textColor="#FF8B92A1" android:textSize="12sp"/>
+                android:textColor="@color/wg_sub" android:textSize="12sp"/>
             <TextView android:id="@+id/w_case" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textColor="#FFF2F4F8" android:textSize="12sp" android:text="–"/>
+                android:textColor="@color/wg_text" android:textSize="12sp" android:text="–"/>
         </LinearLayout>
     </LinearLayout>
 
     <FrameLayout android:id="@+id/w_anc_bg" android:layout_width="52dp" android:layout_height="52dp"
         android:layout_marginStart="6dp" android:background="@drawable/w_btn_off" android:contentDescription="Noise cancellation">
         <ImageView android:id="@+id/w_anc" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:padding="6dp" android:src="@drawable/mode_anc" android:scaleType="fitCenter"/>
+            android:padding="9dp" android:src="@drawable/mode_anc" android:scaleType="fitCenter" android:tint="@color/wg_text"/>
+        <ImageView android:id="@+id/w_anc_a" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:padding="9dp" android:src="@drawable/mode_anc_a" android:scaleType="fitCenter" android:tint="@color/wg_accent"/>
     </FrameLayout>
     <FrameLayout android:id="@+id/w_trans_bg" android:layout_width="52dp" android:layout_height="52dp"
         android:layout_marginStart="6dp" android:background="@drawable/w_btn_off" android:contentDescription="Transparency">
         <ImageView android:id="@+id/w_trans" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:padding="6dp" android:src="@drawable/mode_trans" android:scaleType="fitCenter"/>
+            android:padding="9dp" android:src="@drawable/mode_trans" android:scaleType="fitCenter" android:tint="@color/wg_text"/>
+        <ImageView android:id="@+id/w_trans_a" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:padding="9dp" android:src="@drawable/mode_trans_a" android:scaleType="fitCenter" android:tint="@color/wg_accent"/>
     </FrameLayout>
     <FrameLayout android:id="@+id/w_off_bg" android:layout_width="52dp" android:layout_height="52dp"
         android:layout_marginStart="6dp" android:background="@drawable/w_btn_off" android:contentDescription="Off">
         <ImageView android:id="@+id/w_off" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:padding="6dp" android:src="@drawable/mode_off" android:scaleType="fitCenter"/>
+            android:padding="9dp" android:src="@drawable/mode_off" android:scaleType="fitCenter" android:tint="@color/wg_text"/>
+        <ImageView android:id="@+id/w_off_a" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:padding="9dp" android:src="@drawable/mode_off_a" android:scaleType="fitCenter" android:tint="@color/wg_accent"/>
     </FrameLayout>
 </LinearLayout>

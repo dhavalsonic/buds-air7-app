@@ -59,14 +59,17 @@ class ModeWidget : AppWidgetProvider() {
             v.setOnClickPendingIntent(R.id.w_info,
                 PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
             val buttons = listOf(
-                Triple(Protocol.Anc.ANC, R.id.w_anc, R.id.w_anc_bg),
-                Triple(Protocol.Anc.TRANSPARENCY, R.id.w_trans, R.id.w_trans_bg),
-                Triple(Protocol.Anc.OFF, R.id.w_off, R.id.w_off_bg),
+                listOf(Protocol.Anc.ANC, R.id.w_anc, R.id.w_anc_a, R.id.w_anc_bg),
+                listOf(Protocol.Anc.TRANSPARENCY, R.id.w_trans, R.id.w_trans_a, R.id.w_trans_bg),
+                listOf(Protocol.Anc.OFF, R.id.w_off, R.id.w_off_a, R.id.w_off_bg),
             )
-            for ((mode, btn, bg) in buttons) {
+            for ((m, g, a, b) in buttons) {
+                val mode = m as Protocol.Anc; val glyph = g as Int; val acc = a as Int; val bg = b as Int
                 val on = s.anc == mode
                 v.setInt(bg, "setBackgroundResource", if (on) R.drawable.w_btn_on else R.drawable.w_btn_off)
-                v.setFloat(btn, "setAlpha", if (on) 1f else 0.55f)
+                // Colour resources are resolved by the launcher, so they follow wallpaper and light/dark changes.
+                v.setColorStateList(glyph, "setImageTintList", if (on) R.color.wg_on_glyph else R.color.wg_text)
+                v.setColorStateList(acc, "setImageTintList", if (on) R.color.wg_on_accent else R.color.wg_accent)
                 val i = Intent(ctx, ModeWidget::class.java).setAction(ACTION_MODE).putExtra(EXTRA_MODE, mode.ordinal)
                 v.setOnClickPendingIntent(bg, PendingIntent.getBroadcast(ctx, 10 + mode.ordinal, i,
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
