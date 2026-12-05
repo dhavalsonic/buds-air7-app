@@ -1,0 +1,9 @@
+.gradle/
+build/
+app/build/
+local.properties
+capture/
+build.log
+# phone screenshots taken while testing (may show notifications / other apps)
+art/shot*.png
+art/v2_*.png
