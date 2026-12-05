@@ -3,7 +3,16 @@
 A sideloadable Android app that replaces **Realme Link** for everyday use with the realme Buds Air7.
 No account, no ads, no tracking, and **no internet permission**: it only talks to your buds over Bluetooth.
 
-![Home screen](art/screens/home-tiles.png)
+<p align="center">
+  <img src="art/store/01-home.png" width="19%" alt="Battery at a glance">
+  <img src="art/store/02-noise.png" width="19%" alt="Noise control">
+  <img src="art/store/03-eq.png" width="19%" alt="Equaliser">
+  <img src="art/store/04-ctrl.png" width="19%" alt="Touch controls">
+  <img src="art/store/05-setup.png" width="19%" alt="First-run setup">
+</p>
+
+## Install
+Download `buds-air7-<version>.apk` from [Releases](../../releases/latest) and open it on your phone (allow "Install unknown apps" for your browser or file manager). Android 12 or newer.
 
 ## Features
 - Battery for the left bud, right bud and case. When you use one bud, the other shows "Not in use".
@@ -19,6 +28,8 @@ No account, no ads, no tracking, and **no internet permission**: it only talks t
 - **Home-screen widget**: battery plus one-tap Noise cancel, Transparency and Off.
 - **Quick Settings tile**: tap to cycle the noise mode.
 - Refreshes battery and mode on its own when the buds connect.
+- **First-run setup**: Bluetooth permission, turning Bluetooth on, and pairing from inside the app (Android's companion-device pop-up, no location permission), or picking between several pairs.
+- **Material You**: the app and widget take their colours from your wallpaper and follow light/dark mode.
 
 ## Battery use
 - No background service, no polling, no wake locks. The widget has `updatePeriodMillis=0`.
