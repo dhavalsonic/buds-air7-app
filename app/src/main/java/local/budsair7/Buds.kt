@@ -109,6 +109,8 @@ object Buds {
     fun hold() { main.removeCallbacks(idleClose); holders++; io.execute { ensureConnected(); refreshAll() } }
 
     fun release() { holders = maxOf(0, holders - 1); scheduleIdle() }
+    /** Drop the current link, e.g. after setup picks a different pair; the next action reconnects. */
+    fun switchDevice() = io.execute { disconnect("Switched buds") }
 
     private fun scheduleIdle() {
         main.removeCallbacks(idleClose)

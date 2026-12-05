@@ -9,6 +9,9 @@ object Store {
     fun deviceAddress(ctx: Context): String? = prefs(ctx).getString("addr", null)
     fun setDeviceAddress(ctx: Context, addr: String) = prefs(ctx).edit().putString("addr", addr).apply()
 
+    fun setupDone(ctx: Context) = prefs(ctx).getBoolean("setup", false)
+    fun setSetupDone(ctx: Context) = prefs(ctx).edit().putBoolean("setup", true).apply()
+
     fun save(ctx: Context, s: BudsState) {
         prefs(ctx).edit()
             .putString("anc", s.anc?.name)

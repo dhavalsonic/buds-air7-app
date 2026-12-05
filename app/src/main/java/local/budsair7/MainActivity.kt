@@ -79,6 +79,10 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!Store.setupDone(this)) {
+            startActivity(android.content.Intent(this, SetupActivity::class.java))
+            finish(); return
+        }
         Buds.init(this)
         Pal.init(this)
         window.decorView.setBackgroundColor(Pal.BG)
@@ -100,6 +104,7 @@ class MainActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        if (isFinishing) return
         Buds.addListener(stateListener)
         Buds.addLogListener(logListener)
         if (hasBt()) Buds.hold() else requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), 1)
@@ -107,6 +112,7 @@ class MainActivity : Activity() {
 
     override fun onStop() {
         super.onStop()
+        if (!::container.isInitialized) return
         Buds.removeListener(stateListener)
         Buds.removeLogListener(logListener)
         if (hasBt()) Buds.release()
@@ -506,7 +512,13 @@ class MainActivity : Activity() {
         val debugHead = navRow("Developer log", "Raw commands to and from the buds") {
             debugBody.visibility = if (debugBody.visibility == View.GONE) View.VISIBLE else View.GONE
         }
-        return scrollPage(subHeader("Device"), card("About these buds", deviceInfo), card(null, debugHead, debugBody))
+        val setupAgain = navRow("Set up again", "Pair or switch to a different pair of buds") {
+            startActivity(android.content.Intent(this, SetupActivity::class.java)); finish()
+        }
+        val addTile = navRow("Add Quick Settings tile", "Switch noise modes from the swipe-down panel") {
+            AncTileService.requestAdd(this) { msg -> android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_SHORT).show() }
+        }
+        return scrollPage(subHeader("Device"), card("About these buds", deviceInfo), card(null, addTile, divider(), setupAgain), card(null, debugHead, debugBody))
     }
 
     // ------------------------------------------------------------------ state → UI

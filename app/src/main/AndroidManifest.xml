@@ -4,6 +4,12 @@
     <!-- Bluetooth only. No INTERNET permission: the app cannot send anything anywhere. -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <!-- Pairing from inside the app via Android's companion-device pop-up (no location needed). -->
+    <uses-feature android:name="android.software.companion_device_setup" android:required="false" />
+    <!-- Only to tell you if Realme Link is installed (it would hold the buds' control channel). -->
+    <queries>
+        <package android:name="com.realme.link" />
+    </queries>
 
     <application
         android:allowBackup="false"
@@ -20,6 +26,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".SetupActivity"
+            android:exported="false" />
 
         <service
             android:name=".AncTileService"
