@@ -1,4 +1,6 @@
-# Buds Air7 — a small, private control app for realme Buds Air7
+# Buds Air7 — an unofficial control app for realme Buds Air7
+
+> **Unofficial.** This is an independent, community project. It is not made, endorsed, sponsored or supported by realme or any of its affiliates. "realme" and "Buds Air7" are trademarks of their respective owner and are used here only to say which earbuds this app works with.
 
 A sideloadable Android app that replaces **Realme Link** for everyday use with the realme Buds Air7.
 No account, no ads, no tracking, and **no internet permission**: it only talks to your buds over Bluetooth.
@@ -50,3 +52,14 @@ The buds speak a small binary protocol over classic Bluetooth RFCOMM (SPP).
 [PROTOCOL-NOTES.md](PROTOCOL-NOTES.md) documents every command. They were worked out from Bluetooth HCI captures of Realme Link, using `tools/decode_btsnoop.py`.
 
 Not affiliated with realme. "realme" and "Buds Air7" are trademarks of their owner. Icons and renders were generated for this project.
+
+## Disclaimer
+- **Not affiliated with realme.** realme, Buds Air7, Realme Link and related names and logos are trademarks of their respective owner. They are used only to describe compatibility. The earbud artwork and icons in this app are original illustrations, not realme's product photos.
+- **How the protocol was learned.** The control protocol was worked out for interoperability by observing Bluetooth traffic between a phone and earbuds the author owns. No realme app code was decompiled, copied or redistributed. [Gadgetbridge](https://gadgetbridge.org/) was used only as a cross-reference, and none of its code is included.
+- **Use at your own risk.** The app sends only the same settings commands the official app sends and cannot update firmware. It is still provided "as is", without warranty of any kind (see the licence). The author is not responsible for any damage to devices, data loss or voided warranties.
+- **Privacy.** The app has no internet permission, no analytics and no accounts. Nothing leaves your phone.
+
+If you represent realme and have a concern about this project, please open an issue and it will be addressed promptly.
+
+## Licence
+[MIT](LICENSE) © 2026 Dhaval Soni
